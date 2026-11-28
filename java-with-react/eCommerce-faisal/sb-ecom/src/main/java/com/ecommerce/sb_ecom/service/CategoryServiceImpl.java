@@ -1,5 +1,6 @@
 package com.ecommerce.sb_ecom.service;
 
+import com.ecommerce.sb_ecom.exceptions.ResourceNotFoundException;
 import com.ecommerce.sb_ecom.model.Category;
 
 import java.util.ArrayList;
@@ -52,7 +53,7 @@ public class CategoryServiceImpl implements CategoryService{
         // Step 1: fetch just this one row by primary key (SELECT ... WHERE category_id = ?).
         // findById returns an Optional (a box that may be empty).
         // orElseThrow -> if empty, throw a 404 error; otherwise unwrap and give us the Category.
-        Category category=categoryRepository.findById(categoryId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Resource with "+categoryId+" not Found"));
+        Category category=categoryRepository.findById(categoryId).orElseThrow(()->new ResourceNotFoundException("Category", "categoryId", categoryId.toString()));
 
         // Step 2: delete that row (DELETE FROM categories WHERE category_id = ?).
         categoryRepository.delete(category);
@@ -65,7 +66,7 @@ public class CategoryServiceImpl implements CategoryService{
     public Category updateCategory(Category category, Long categoryId) {
         // Step 1: check the category exists. findById returns an Optional (a box that may be empty).
         // orElseThrow -> if empty, throw a 404 error; otherwise unwrap and give us the Category.
-        Category savedCategory= categoryRepository.findById(categoryId).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"Category with id " + categoryId + " not found"));
+        Category savedCategory= categoryRepository.findById(categoryId).orElseThrow(()->new ResourceNotFoundException("Category", "categoryId", categoryId.toString()));
 
         // Step 2: copy the id from the URL onto the request-body object.
         // The JSON body usually has no id. save() INSERTS a new row when the id is null,

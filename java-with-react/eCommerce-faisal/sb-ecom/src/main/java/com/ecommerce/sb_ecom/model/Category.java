@@ -4,6 +4,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -27,9 +29,6 @@ import lombok.NoArgsConstructor;
 // Convenient for creating objects quickly in code or tests.
 @AllArgsConstructor
 public class Category {
-
-
-
     // @Id -> this field is the primary key of the table.
     @Id
     // @GeneratedValue -> the ID is generated automatically, so we don't set it ourselves.
@@ -44,7 +43,15 @@ public class Category {
     //   (UUID is also supported in newer JPA versions for random unique IDs.)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long categoryId;   // primary key -> column "category_id"
-
+    // Bean Validation constraints, checked when the controller parameter is annotated with @Valid.
+    // @NotBlank -> rejects null, "" and whitespace-only strings (e.g. "     ");
+    //              message = custom text returned instead of the default "must not be blank".
+    // @Size(min=5) -> requires at least 5 characters; also uses a custom message.
+    // NOTE: empty input breaks BOTH rules, so two errors are raised for this field.
+    // MyGlobalExceptionHandler keeps one message per field name in a Map,
+    // so only one of the two messages ends up in the response.
+    @NotBlank(message = "Category name must not be blank")
+    @Size(min=5,message="Category name must contain atleast 5 characters")
     private String categoryName;   // plain column -> "category_name"
 
 
