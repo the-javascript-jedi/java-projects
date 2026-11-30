@@ -1,5 +1,6 @@
 package com.ecommerce.sb_ecom.service;
 
+import com.ecommerce.sb_ecom.exceptions.APIException;
 import com.ecommerce.sb_ecom.exceptions.ResourceNotFoundException;
 import com.ecommerce.sb_ecom.model.Category;
 
@@ -36,6 +37,19 @@ public class CategoryServiceImpl implements CategoryService{
     public List<Category> getAllCategories() {
 //        Tep db
 //        return categories;
+//        return categoryRepository.findAll();
+        // Step 1: fetch every row (SELECT * FROM categories).
+        // findAll() never returns null; with no rows it returns an empty list.
+        List<Category> categories=categoryRepository.findAll();
+
+        // Step 2: use isEmpty() (not ==) to check for an empty list, then throw our custom
+        // APIException, which MyGlobalExceptionHandler turns into an error response.
+        if(categories.isEmpty()){
+            throw new APIException("No Category created till now.");
+        }
+
+        // Step 3: return the list we already fetched.
+        // (Calling findAll() again here would run a second, unnecessary DB query.)
         return categoryRepository.findAll();
     }
 
@@ -44,7 +58,21 @@ public class CategoryServiceImpl implements CategoryService{
         // nextId++ uses the current value, then increases it by 1 for next time.
 //        category.setCategoryId(nextId++);
 //        categories.add(category);
+        // Step 1: look up an existing row with the same name.
+        // Spring Data builds the query from the method name:
+        // SELECT ... FROM categories WHERE category_name = ?
+        // It returns null if no row matches.
+        Category savedCategory=categoryRepository.findByCategoryName(category.getCategoryName());
+
+        // Step 2: a match means the name is taken, so reject the duplicate with an APIException.
+        if(savedCategory!=null){
+            throw new APIException("Category with the name "+savedCategory.getCategoryId()+" already exists!");
+        }
+
+        // Step 3: the id is null, so save() INSERTs a new row.
         categoryRepository.save(category);
+
+        // Step 4: return a success message to the controller.
         return "Category added Succesfully";
     }
 

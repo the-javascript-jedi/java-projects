@@ -14,4 +14,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 // No @Repository needed: Spring detects it automatically because it extends JpaRepository.
 public interface CategoryRepository extends JpaRepository<Category,Long> {
 
+    Category findByCategoryName(String category);
 }

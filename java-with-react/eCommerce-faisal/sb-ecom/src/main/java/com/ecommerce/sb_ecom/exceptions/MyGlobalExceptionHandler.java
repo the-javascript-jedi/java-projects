@@ -61,4 +61,15 @@ public class MyGlobalExceptionHandler {
         return new ResponseEntity<>(message,HttpStatus.NOT_FOUND);
 
     }
+
+
+    @ExceptionHandler(APIException.class)
+    public ResponseEntity<String> ApiException(APIException  e){
+        // The text passed to super(...) in the exception's constructor,
+        // e.g. "Category not found with categoryId: 5"
+        String message=e.getMessage();
+        // Send that message back to the client with a 404 status
+        return new ResponseEntity<>(message,HttpStatus.BAD_REQUEST);
+
+    }
 }
