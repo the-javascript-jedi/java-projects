@@ -1,5 +1,17 @@
 package s_5_java_expressions;
 
+/**
+ * **EXAMPLE INPUT/OUTPUT**
+ *
+ * checkNumber(6); should print:
+ * positive
+ *
+ * checkNumber(-6); should print:
+ * negative
+ *
+ * checkNumber(0); should print:
+ * zero
+ */
 public class s_2_pos_neg_zero {
 public void checkNumber(int number){
     if(number>0){

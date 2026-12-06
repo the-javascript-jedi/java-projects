@@ -1,5 +1,16 @@
 package s_5_java_expressions;
 
+/**
+ * **EXAMPLE INPUT/OUTPUT**
+ *
+ * calculateHighScorePosition(1500); returns 1.
+ * displayHighScorePosition("Tim", 1); prints:
+ * Tim managed to get into position 1 on the high score list
+ *
+ * calculateHighScorePosition(125); returns 3.
+ * displayHighScorePosition("Jim", 3); prints:
+ * Jim managed to get into position 3 on the high score list
+ */
 public class s_1_method_challenge {    // Method 1: prints a message and returns nothing ("void").
     // Parameters: the player's name and their position on the high score list.
     // It's not "static", so you need an object to call it (see main below).
