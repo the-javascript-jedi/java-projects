@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.ecommerce.sb_ecom.payload.CategoryResponse;
 import com.ecommerce.sb_ecom.repositories.CategoryRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,7 +35,7 @@ public class CategoryServiceImpl implements CategoryService{
     }
 
     @Override
-    public List<Category> getAllCategories() {
+    public CategoryResponse getAllCategories() {
 //        Tep db
 //        return categories;
 //        return categoryRepository.findAll();
@@ -106,6 +107,8 @@ public class CategoryServiceImpl implements CategoryService{
         // so any field the client leaves out would become null.
         savedCategory=categoryRepository.save(category);
 
+
+        
         // Step 4: return the updated category (the controller sends it back as JSON).
         return savedCategory;
     }

@@ -1,6 +1,7 @@
 package com.ecommerce.sb_ecom.service;
 
 import com.ecommerce.sb_ecom.model.Category;
+import com.ecommerce.sb_ecom.payload.CategoryResponse;
 
 import java.util.List;
 
@@ -8,7 +9,7 @@ import java.util.List;
 // CategoryServiceImpl provides the actual code. The controller only knows this interface.
 public interface CategoryService {
 // Return every category.
-List<Category> getAllCategories();
+CategoryResponse getAllCategories();
 // Add a new category.
 String createCategory(Category category);
 // Delete a category by id and return a message saying what happened.
