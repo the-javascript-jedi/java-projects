@@ -10,5 +10,6 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CategoryResponse {
+//    this will have setContent and getContent due to lombok
     private List<CategoryDTO> content;
 }

@@ -8,8 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.ecommerce.sb_ecom.payload.CategoryDTO;
 import com.ecommerce.sb_ecom.payload.CategoryResponse;
 import com.ecommerce.sb_ecom.repositories.CategoryRepository;
+import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -27,31 +29,34 @@ public class CategoryServiceImpl implements CategoryService{
 
     // final = must be set once in the constructor and can never be reassigned (so it can't be null later).
     private final CategoryRepository categoryRepository;
+    private ModelMapper modelMapper;
 
-    // Spring sees the single constructor and automatically passes in the CategoryRepository bean.
+    // Spring sees the single constructor and automatically passes in both beans
+    // (CategoryRepository from Spring Data JPA, and ModelMapper from AppConfig).
     // No @Autowired needed when there's only one constructor.
-    public CategoryServiceImpl(CategoryRepository categoryRepository) {
+    public CategoryServiceImpl(CategoryRepository categoryRepository, ModelMapper modelMapper) {
         this.categoryRepository = categoryRepository;
+        this.modelMapper=modelMapper;
     }
 
     @Override
     public CategoryResponse getAllCategories() {
-//        Tep db
-//        return categories;
-//        return categoryRepository.findAll();
         // Step 1: fetch every row (SELECT * FROM categories).
         // findAll() never returns null; with no rows it returns an empty list.
         List<Category> categories=categoryRepository.findAll();
-
-        // Step 2: use isEmpty() (not ==) to check for an empty list, then throw our custom
-        // APIException, which MyGlobalExceptionHandler turns into an error response.
         if(categories.isEmpty()){
             throw new APIException("No Category created till now.");
         }
 
-        // Step 3: return the list we already fetched.
-        // (Calling findAll() again here would run a second, unnecessary DB query.)
-        return categoryRepository.findAll();
+        // Step 2: convert each Category entity into a CategoryDTO using ModelMapper,
+        // so we only expose the DTO fields to the API instead of the database entity directly.
+        List<CategoryDTO> categoryDTOS=categories.stream().map(category->modelMapper.map(category,CategoryDTO.class)).toList();
+
+        // Step 3: wrap the DTO list in CategoryResponse (e.g. { "content": [...] }) and return it.
+        CategoryResponse categoryResponse=new CategoryResponse();
+        categoryResponse.setContent(categoryDTOS);
+
+        return categoryResponse;
     }
 
     @Override
@@ -113,3 +118,4 @@ public class CategoryServiceImpl implements CategoryService{
         return savedCategory;
     }
 }
+

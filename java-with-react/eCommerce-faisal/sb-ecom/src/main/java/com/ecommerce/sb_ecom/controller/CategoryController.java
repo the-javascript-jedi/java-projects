@@ -2,6 +2,7 @@ package com.ecommerce.sb_ecom.controller;
 
 import com.ecommerce.sb_ecom.model.*;
 
+import com.ecommerce.sb_ecom.payload.CategoryResponse;
 import com.ecommerce.sb_ecom.service.CategoryService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -30,11 +31,14 @@ public class CategoryController {
     // so the implementation can be swapped later without touching this class.
     private CategoryService categoryService;
 
-    // GET /api/public/categories -> returns all categories as a JSON array.
+    // GET /api/public/categories -> returns all categories wrapped in CategoryResponse ({ "content": [...] }).
     // The controller only handles the web layer; the actual work is delegated to the service.
     @GetMapping ("/public/categories")
-    public ResponseEntity<List<Category>> getACategories(){
-       return new ResponseEntity(categoryService.getAllCategories(),HttpStatus.OK);
+    public ResponseEntity<CategoryResponse> getACategories(){
+        // Service returns CategoryResponse (containing List<CategoryDTO>) instead of raw Category entities.
+        CategoryResponse categoryResponse=categoryService.getAllCategories();
+       // <> infers CategoryResponse from the method's return type.
+       return new ResponseEntity<>(categoryResponse,HttpStatus.OK);
     }
 
     // POST /api/public/categories -> adds a new category.
