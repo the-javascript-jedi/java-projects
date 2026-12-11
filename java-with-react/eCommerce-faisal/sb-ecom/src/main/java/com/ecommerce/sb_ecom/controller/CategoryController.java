@@ -2,7 +2,9 @@ package com.ecommerce.sb_ecom.controller;
 
 import com.ecommerce.sb_ecom.model.*;
 
+import com.ecommerce.sb_ecom.payload.CategoryResponse;
 import com.ecommerce.sb_ecom.service.CategoryService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,11 +31,14 @@ public class CategoryController {
     // so the implementation can be swapped later without touching this class.
     private CategoryService categoryService;
 
-    // GET /api/public/categories -> returns all categories as a JSON array.
+    // GET /api/public/categories -> returns all categories wrapped in CategoryResponse ({ "content": [...] }).
     // The controller only handles the web layer; the actual work is delegated to the service.
     @GetMapping ("/public/categories")
-    public ResponseEntity<List<Category>> getACategories(){
-       return new ResponseEntity(categoryService.getAllCategories(),HttpStatus.OK);
+    public ResponseEntity<CategoryResponse> getACategories(){
+        // Service returns CategoryResponse (containing List<CategoryDTO>) instead of raw Category entities.
+        CategoryResponse categoryResponse=categoryService.getAllCategories();
+       // <> infers CategoryResponse from the method's return type.
+       return new ResponseEntity<>(categoryResponse,HttpStatus.OK);
     }
 
     // POST /api/public/categories -> adds a new category.
@@ -41,8 +46,16 @@ public class CategoryController {
     // The return type changed from void to ResponseEntity<String> so we can send back
     // a message (the string returned by the service) along with an HTTP status code,
     // like res.status(200).send(message) in Express.
+    // @Valid tells Spring to validate the Category object right after it is built from the
+    // JSON body, BEFORE this method runs. It checks the constraint annotations on the model's
+    // fields (e.g. @NotBlank, @Size on categoryName), similar to running a Zod/Joi schema
+    // check on req.body in Express middleware.
+    // If validation fails, Spring throws MethodArgumentNotValidException and replies with
+    // 400 Bad Request, so the method body never executes with bad data.
+    // Note: @Valid does nothing on its own; it only works if the model has constraint
+    // annotations AND the spring-boot-starter-validation dependency is in pom.xml.
     @PostMapping("/public/categories")
-    public ResponseEntity<String> createCategory(@RequestBody Category category){
+    public ResponseEntity<String> createCategory(@Valid @RequestBody Category category){
        // The <> (diamond) lets the compiler infer ResponseEntity<String> from the
        // method's return type, so we don't repeat the type here.
        return new ResponseEntity<>(categoryService.createCategory(category),HttpStatus.OK) ;
@@ -79,7 +92,7 @@ public class CategoryController {
         categoryService.updateCategory(category,categoryId);
         // Reached only if the update worked. We send back a message plus 200 OK
         // (the generic type is String because the body is a String, matching ResponseEntity<String>).
-        return new ResponseEntity<>("Category with categoryId " + categoryId + "is updated", HttpStatus.OK);
+        return new ResponseEntity<>("Category with categoryId " + categoryId + " is updated", HttpStatus.OK);
     }
 
 }
