@@ -60,30 +60,23 @@ public class CategoryServiceImpl implements CategoryService{
     }
 
     @Override
-    public String createCategory(Category category) {
-        // nextId++ uses the current value, then increases it by 1 for next time.
-//        category.setCategoryId(nextId++);
-//        categories.add(category);
-        // Step 1: look up an existing row with the same name.
-        // Spring Data builds the query from the method name:
-        // SELECT ... FROM categories WHERE category_name = ?
-        // It returns null if no row matches.
-        Category savedCategory=categoryRepository.findByCategoryName(category.getCategoryName());
+    public CategoryDTO createCategory(CategoryDTO categoryDTO) {
+        // Convert the request DTO to the entity used by the repository.
+        Category categoryEntity = modelMapper.map(categoryDTO, Category.class);
 
-        // Step 2: a match means the name is taken, so reject the duplicate with an APIException.
-        if(savedCategory!=null){
-            throw new APIException("Category with the name "+savedCategory.getCategoryId()+" already exists!");
+        // Reject the request if a category with this name is already stored.
+        Category existingCategory = categoryRepository.findByCategoryName(categoryEntity.getCategoryName());
+        if (existingCategory != null) {
+            throw new APIException("Category with the name " + existingCategory.getCategoryName() + " already exists!");
         }
 
-        // Step 3: the id is null, so save() INSERTs a new row.
-        categoryRepository.save(category);
-
-        // Step 4: return a success message to the controller.
-        return "Category added Succesfully";
+        // Save the new entity, then return the persisted values as a DTO.
+        Category savedCategory = categoryRepository.save(categoryEntity);
+        return modelMapper.map(savedCategory, CategoryDTO.class);
     }
 
     @Override
-    public String deleteCategory(Long categoryId) {
+    public CategoryDTO deleteCategory(Long categoryId) {
         // Step 1: fetch just this one row by primary key (SELECT ... WHERE category_id = ?).
         // findById returns an Optional (a box that may be empty).
         // orElseThrow -> if empty, throw a 404 error; otherwise unwrap and give us the Category.
@@ -93,29 +86,30 @@ public class CategoryServiceImpl implements CategoryService{
         categoryRepository.delete(category);
 
         // Step 3: return a success message to the controller (and then to the client).
-        return "Category with "+categoryId+" deleted succesfully";
+        return modelMapper.map(category, CategoryDTO.class);
     }
 
     @Override
-    public Category updateCategory(Category category, Long categoryId) {
-        // Step 1: check the category exists. findById returns an Optional (a box that may be empty).
-        // orElseThrow -> if empty, throw a 404 error; otherwise unwrap and give us the Category.
-        Category savedCategory= categoryRepository.findById(categoryId).orElseThrow(()->new ResourceNotFoundException("Category", "categoryId", categoryId.toString()));
+    public CategoryDTO updateCategory(CategoryDTO categoryDTO, Long categoryId) {
+        // Step 1: Find the row identified by the ID in the URL.
+        // findById returns an Optional because that row might not exist.
+        // If it is missing, throw ResourceNotFoundException; otherwise keep the entity
+        // so we can update the existing database row instead of creating a new one.
+        Category existingCategory = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new ResourceNotFoundException("Category", "categoryId", categoryId.toString()));
 
-        // Step 2: copy the id from the URL onto the request-body object.
-        // The JSON body usually has no id. save() INSERTS a new row when the id is null,
-        // and UPDATES the existing row when the id is set. So this line makes it an update.
-        category.setCategoryId(categoryId);
+        // Step 2: Use the URL ID as the source of truth. The client may send an ID
+        // in the JSON body, but it must not change which category this request updates.
+        categoryDTO.setCategoryId(categoryId);
 
-        // Step 3: save() sees the id, runs an UPDATE, and returns the saved entity.
-        // NOTE: this replaces the whole row with the request body (like replaceOne in MongoDB),
-        // so any field the client leaves out would become null.
-        savedCategory=categoryRepository.save(category);
+        // Step 3: Copy matching fields (categoryId and categoryName) from the DTO
+        // onto the entity we fetched. ModelMapper does this field-to-field conversion.
+        modelMapper.map(categoryDTO, existingCategory);
 
-
-        
-        // Step 4: return the updated category (the controller sends it back as JSON).
-        return savedCategory;
+        // Step 4: Save the changed entity. Because it has an existing ID, JPA updates
+        // that row. Then convert the saved entity back to a DTO for the API response.
+        Category updatedCategory = categoryRepository.save(existingCategory);
+        return modelMapper.map(updatedCategory, CategoryDTO.class);
     }
 }
 

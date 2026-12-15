@@ -1,6 +1,7 @@
 package com.ecommerce.sb_ecom.service;
 
 import com.ecommerce.sb_ecom.model.Category;
+import com.ecommerce.sb_ecom.payload.CategoryDTO;
 import com.ecommerce.sb_ecom.payload.CategoryResponse;
 
 import java.util.List;
@@ -11,9 +12,9 @@ public interface CategoryService {
 // Return every category.
 CategoryResponse getAllCategories();
 // Add a new category.
-String createCategory(Category category);
+CategoryDTO createCategory(CategoryDTO category);
 // Delete a category by id and return a message saying what happened.
-String deleteCategory(Long categoryId);
+CategoryDTO deleteCategory(Long categoryId);
 // Update the category with this id using the data in `category`; returns the saved result.
-Category updateCategory(Category category, Long categoryId);
+CategoryDTO updateCategory(CategoryDTO categoryDTO, Long categoryId);
 }
