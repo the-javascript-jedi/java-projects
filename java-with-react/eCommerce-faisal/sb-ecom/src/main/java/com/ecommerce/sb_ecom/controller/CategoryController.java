@@ -1,7 +1,7 @@
 package com.ecommerce.sb_ecom.controller;
 
 import com.ecommerce.sb_ecom.model.*;
-
+import com.ecommerce.sb_ecom.payload.CategoryDTO;
 import com.ecommerce.sb_ecom.payload.CategoryResponse;
 import com.ecommerce.sb_ecom.service.CategoryService;
 import jakarta.validation.Valid;
@@ -41,24 +41,13 @@ public class CategoryController {
        return new ResponseEntity<>(categoryResponse,HttpStatus.OK);
     }
 
-    // POST /api/public/categories -> adds a new category.
-    // @RequestBody converts the JSON in the request body into a Category object.
-    // The return type changed from void to ResponseEntity<String> so we can send back
-    // a message (the string returned by the service) along with an HTTP status code,
-    // like res.status(200).send(message) in Express.
-    // @Valid tells Spring to validate the Category object right after it is built from the
-    // JSON body, BEFORE this method runs. It checks the constraint annotations on the model's
-    // fields (e.g. @NotBlank, @Size on categoryName), similar to running a Zod/Joi schema
-    // check on req.body in Express middleware.
-    // If validation fails, Spring throws MethodArgumentNotValidException and replies with
-    // 400 Bad Request, so the method body never executes with bad data.
-    // Note: @Valid does nothing on its own; it only works if the model has constraint
-    // annotations AND the spring-boot-starter-validation dependency is in pom.xml.
+    // Accepts a validated CategoryDTO, delegates creation to the service, and returns
+    // the saved DTO with HTTP 201 Created.
     @PostMapping("/public/categories")
-    public ResponseEntity<String> createCategory(@Valid @RequestBody Category category){
-       // The <> (diamond) lets the compiler infer ResponseEntity<String> from the
-       // method's return type, so we don't repeat the type here.
-       return new ResponseEntity<>(categoryService.createCategory(category),HttpStatus.OK) ;
+    public ResponseEntity<CategoryDTO> createCategory(@Valid @RequestBody CategoryDTO categoryDTO){
+       // Call the service once; it returns the newly created category as a DTO.
+       CategoryDTO savedCategoryDTO=categoryService.createCategory(categoryDTO);
+       return new ResponseEntity<>(savedCategoryDTO,HttpStatus.CREATED) ;
     }
 
     // DELETE /api/admin/categories/5 -> deletes the category with id 5.
@@ -68,31 +57,22 @@ public class CategoryController {
     // "Cannot infer type arguments for ResponseEntity<>". Declaring the return type as
     // ResponseEntity<String> lets us control both the body and the HTTP status code.
     @DeleteMapping("/admin/categories/{categoryId}")
-    public ResponseEntity<String> deleteCategory(@PathVariable Long categoryId){
-        try{
-            // Happy path: service deletes the category and returns a message -> 200 OK.
-            String status = categoryService.deleteCategory(categoryId);
-            return new ResponseEntity<>(status, HttpStatus.OK);
-        }
-        // The service throws ResponseStatusException when the id doesn't exist
-        // (like a throw inside an async function). We catch it here and reply with
-        // 404 NOT_FOUND, using the exception's reason as the response body.
-        catch(ResponseStatusException e){
-            return new ResponseEntity<>(e.getReason(),HttpStatus.NOT_FOUND);
-        }
+    public ResponseEntity<CategoryDTO> deleteCategory(@PathVariable Long categoryId){
+   CategoryDTO deletedCategory = categoryService.deleteCategory(categoryId);
+            return new ResponseEntity<>(deletedCategory, HttpStatus.OK);
+
     }
 
 
     @PutMapping("/admin/categories/{categoryId}")
-    public ResponseEntity<String> updateCategory(@RequestBody Category category,@PathVariable Long categoryId){
-        // @RequestBody fills `category` from the JSON body; @PathVariable fills categoryId from the URL.
-        // PUT /admin/categories/{categoryId} -> updates the name of an existing category.
-        // If the service throws ResponseStatusException (id not found), the next line never
-        // finishes and Spring turns the exception into a 404 response automatically.
-        categoryService.updateCategory(category,categoryId);
-        // Reached only if the update worked. We send back a message plus 200 OK
-        // (the generic type is String because the body is a String, matching ResponseEntity<String>).
-        return new ResponseEntity<>("Category with categoryId " + categoryId + " is updated", HttpStatus.OK);
+    public ResponseEntity<CategoryDTO> updateCategory(@Valid @RequestBody CategoryDTO categoryDTO,@PathVariable Long categoryId){
+        // @RequestBody converts the JSON request body into a CategoryDTO.
+        // @PathVariable reads categoryId from the URL, for example PUT /admin/categories/5.
+        // The controller passes both values to the service, which finds and updates the row.
+        CategoryDTO updatedCategory = categoryService.updateCategory(categoryDTO,categoryId);
+
+        // Return the updated category as JSON with HTTP 200 OK.
+        return new ResponseEntity<>(updatedCategory, HttpStatus.OK);
     }
 
 }
