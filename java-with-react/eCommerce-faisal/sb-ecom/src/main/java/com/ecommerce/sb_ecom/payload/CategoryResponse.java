@@ -12,4 +12,9 @@ import java.util.List;
 public class CategoryResponse {
 //    this will have setContent and getContent due to lombok
     private List<CategoryDTO> content;
+    private Integer pageNumber;
+    private Integer pageSize;
+    private Long totalElements;
+    private Integer totalPages;
+    private boolean lastPage;
 }

@@ -12,6 +12,10 @@ import com.ecommerce.sb_ecom.payload.CategoryDTO;
 import com.ecommerce.sb_ecom.payload.CategoryResponse;
 import com.ecommerce.sb_ecom.repositories.CategoryRepository;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -40,22 +44,31 @@ public class CategoryServiceImpl implements CategoryService{
     }
 
     @Override
-    public CategoryResponse getAllCategories() {
-        // Step 1: fetch every row (SELECT * FROM categories).
-        // findAll() never returns null; with no rows it returns an empty list.
-        List<Category> categories=categoryRepository.findAll();
+    public CategoryResponse getAllCategories(Integer pageNumber,Integer pageSize,String sortBy,String sortOrder) {
+        // Build the requested sort rule; any order other than "asc" is treated as descending.
+        Sort sortByAndOrder = sortOrder.equalsIgnoreCase("asc")
+                ? Sort.by(sortBy).ascending()
+                : Sort.by(sortBy).descending();
+
+        // Ask the repository for only the requested page, sorted by the chosen field.
+        Pageable pageDetails= PageRequest.of(pageNumber,pageSize,sortByAndOrder );
+        Page<Category> categoryPage = categoryRepository.findAll(pageDetails);
+        // Convert the categories on this page to DTOs for the API response.
+        List<Category> categories=categoryPage.getContent();
         if(categories.isEmpty()){
             throw new APIException("No Category created till now.");
         }
 
-        // Step 2: convert each Category entity into a CategoryDTO using ModelMapper,
-        // so we only expose the DTO fields to the API instead of the database entity directly.
         List<CategoryDTO> categoryDTOS=categories.stream().map(category->modelMapper.map(category,CategoryDTO.class)).toList();
 
-        // Step 3: wrap the DTO list in CategoryResponse (e.g. { "content": [...] }) and return it.
+        // Include the page's results and pagination details so clients can navigate pages.
         CategoryResponse categoryResponse=new CategoryResponse();
         categoryResponse.setContent(categoryDTOS);
-
+        categoryResponse.setPageNumber(categoryPage.getNumber());
+        categoryResponse.setPageSize(categoryPage.getSize());
+        categoryResponse.setTotalElements(categoryPage.getTotalElements());
+        categoryResponse.setTotalPages(categoryPage.getTotalPages());
+        categoryResponse.setLastPage(categoryPage.isLast());
         return categoryResponse;
     }
 

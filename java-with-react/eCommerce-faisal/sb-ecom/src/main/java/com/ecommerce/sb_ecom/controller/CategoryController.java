@@ -1,5 +1,6 @@
 package com.ecommerce.sb_ecom.controller;
 
+import com.ecommerce.sb_ecom.config.AppConstants;
 import com.ecommerce.sb_ecom.model.*;
 import com.ecommerce.sb_ecom.payload.CategoryDTO;
 import com.ecommerce.sb_ecom.payload.CategoryResponse;
@@ -34,10 +35,14 @@ public class CategoryController {
     // GET /api/public/categories -> returns all categories wrapped in CategoryResponse ({ "content": [...] }).
     // The controller only handles the web layer; the actual work is delegated to the service.
     @GetMapping ("/public/categories")
-    public ResponseEntity<CategoryResponse> getACategories(){
-        // Service returns CategoryResponse (containing List<CategoryDTO>) instead of raw Category entities.
-        CategoryResponse categoryResponse=categoryService.getAllCategories();
-       // <> infers CategoryResponse from the method's return type.
+    public ResponseEntity<CategoryResponse> getACategories(
+            // Use configured defaults when the client omits paging or sorting options.
+            @RequestParam(name="pageNumber", defaultValue = AppConstants.PAGE_NUMBER,required = false) Integer pageNumber,
+            @RequestParam(name="pageSize", defaultValue = AppConstants.PAGE_SIZE,required = false) Integer pageSize,
+            @RequestParam(name="sortBy",defaultValue = AppConstants.SORT_CATEGORIES_BY,required = false) String sortBy,
+            @RequestParam(name="sortOrder",defaultValue = AppConstants.SORT_DIR,required = false) String sortOrder){
+        // Pass the client's paging and sorting choices to the service and return its response.
+        CategoryResponse categoryResponse=categoryService.getAllCategories(pageNumber,pageSize,sortBy,sortOrder);
        return new ResponseEntity<>(categoryResponse,HttpStatus.OK);
     }
 

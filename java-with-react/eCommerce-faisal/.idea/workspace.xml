@@ -5,11 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5548176e-d62f-497f-8974-87191dc7f45b" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/../../java-bulchka-challenges/java-bulchka-challenges/src/main/java/s_5_java_expressions/s_6_leap_year.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sb-ecom/src/main/java/com/ecommerce/sb_ecom/config/AppConstants.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sb-ecom/src/main/java/com/ecommerce/sb_ecom/payload/APIResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../java-bulchka-challenges/java-bulchka-challenges/src/main/java/s_5_java_expressions/s_6_leap_year.java" beforeDir="false" afterPath="$PROJECT_DIR$/../../java-bulchka-challenges/java-bulchka-challenges/src/main/java/s_5_java_expressions/s_6_leap_year.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app-crud-local/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app-crud-local/pom.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/sb-ecom/src/main/java/com/ecommerce/sb_ecom/controller/CategoryController.java" beforeDir="false" afterPath="$PROJECT_DIR$/sb-ecom/src/main/java/com/ecommerce/sb_ecom/controller/CategoryController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sb-ecom/src/main/java/com/ecommerce/sb_ecom/exceptions/MyGlobalExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/sb-ecom/src/main/java/com/ecommerce/sb_ecom/exceptions/MyGlobalExceptionHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sb-ecom/src/main/java/com/ecommerce/sb_ecom/payload/CategoryResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/sb-ecom/src/main/java/com/ecommerce/sb_ecom/payload/CategoryResponse.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/sb-ecom/src/main/java/com/ecommerce/sb_ecom/service/CategoryService.java" beforeDir="false" afterPath="$PROJECT_DIR$/sb-ecom/src/main/java/com/ecommerce/sb_ecom/service/CategoryService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/sb-ecom/src/main/java/com/ecommerce/sb_ecom/service/CategoryServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/sb-ecom/src/main/java/com/ecommerce/sb_ecom/service/CategoryServiceImpl.java" afterDir="false" />
     </list>

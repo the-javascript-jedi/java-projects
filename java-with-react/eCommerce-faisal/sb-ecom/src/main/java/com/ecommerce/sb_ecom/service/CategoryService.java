@@ -10,7 +10,7 @@ import java.util.List;
 // CategoryServiceImpl provides the actual code. The controller only knows this interface.
 public interface CategoryService {
 // Return every category.
-CategoryResponse getAllCategories();
+CategoryResponse getAllCategories(Integer pageNumber, Integer pageSize,String sortBy,String sortOrder);
 // Add a new category.
 CategoryDTO createCategory(CategoryDTO category);
 // Delete a category by id and return a message saying what happened.
