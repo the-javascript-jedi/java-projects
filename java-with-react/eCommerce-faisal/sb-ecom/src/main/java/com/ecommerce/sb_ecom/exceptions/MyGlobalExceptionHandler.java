@@ -1,5 +1,6 @@
 package com.ecommerce.sb_ecom.exceptions;
 
+import com.ecommerce.sb_ecom.payload.APIResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -53,23 +54,25 @@ public class MyGlobalExceptionHandler {
      * @return the error message as plain text with HTTP 404 Not Found
      */
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<String> myResourceNotFoundException(ResourceNotFoundException e){
+    public ResponseEntity<APIResponse> myResourceNotFoundException(ResourceNotFoundException e){
         // The text passed to super(...) in the exception's constructor,
         // e.g. "Category not found with categoryId: 5"
         String message=e.getMessage();
+        APIResponse apiResponse=new APIResponse(message,false);
         // Send that message back to the client with a 404 status
-        return new ResponseEntity<>(message,HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(apiResponse,HttpStatus.NOT_FOUND);
 
     }
 
 
     @ExceptionHandler(APIException.class)
-    public ResponseEntity<String> ApiException(APIException  e){
+    public ResponseEntity<APIResponse> ApiException(APIException  e){
         // The text passed to super(...) in the exception's constructor,
         // e.g. "Category not found with categoryId: 5"
         String message=e.getMessage();
+        APIResponse apiResponse=new APIResponse(message,false);
         // Send that message back to the client with a 404 status
-        return new ResponseEntity<>(message,HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(apiResponse,HttpStatus.BAD_REQUEST);
 
     }
 }
